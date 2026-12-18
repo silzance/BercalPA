@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Искусственный интеллект в образовании – лонгрид</title>
+<style>
+  :root{
+    --bg:#ffffff;
+    --text:#1a1a1a;
+    --muted:#5a5a5a;
+    --accent:#1f6feb;
+    --accent-soft:#eaf2ff;
+    --border:#e5e7eb;
+    --card:#f7f8fa;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.65;
+    font-size:18px;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px;}
+
+  /* Прогресс-бар чтения */
+  .progress{
+    position:fixed; top:0; left:0; height:3px; width:0;
+    background:linear-gradient(90deg,#1f6feb,#7c3aed);
+    z-index:100; transition:width .1s linear;
+  }
+
+  /* Обложка */
+  .hero{
+    position:relative;
+    min-height:88vh;
+    display:flex;
+    align-items:center;
+    background:url("https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1600&q=80") center/cover no-repeat;
+    color:#fff;
+    margin:0 -24px;
+    padding:0 24px;
+  }
+  .hero-overlay{
+    position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,.75));
+  }
+  .hero-content{position:relative; max-width:760px; margin:0 auto; width:100%;}
+  .hero .kicker{
+    text-transform:uppercase; letter-spacing:.12em; font-size:13px;
+    color:#cfe0ff; margin-bottom:12px;
+  }
+  .hero h1{
+    font-size:52px; line-height:1.12; margin:0 0 18px;
+    letter-spacing:-.02em; color:#fff;
+  }
+  .hero .lead{font-size:21px; color:#e8e8e8; margin:0;}
+
+  /* Содержание */
+  nav.toc{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:22px 26px;
+    margin:32px 0 48px;
+  }
+  nav.toc h2{
+    font-size:16px; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--muted); margin:0 0 12px;
+  }
+  nav.toc ol{margin:0;padding-left:22px;}
+  nav.toc li{margin:6px 0;}
+  nav.toc a{color:var(--accent);text-decoration:none;}
+  nav.toc a:hover{text-decoration:underline;}
+
+  section{margin:56px 0;}
+  h2{font-size:30px; line-height:1.2; margin:0 0 18px; letter-spacing:-.01em;}
+  h3{font-size:22px; margin:32px 0 12px;}
+  p{margin:0 0 18px;}
+  a{color:var(--accent);}
+
+  figure{margin:28px 0;}
+  figure img{
+    width:100%; height:auto; border-radius:12px;
+    border:1px solid var(--border); display:block;
+  }
+  figcaption{font-size:14px; color:var(--muted); margin-top:8px;}
+
+  .callout{
+    background:var(--accent-soft);
+    border-left:4px solid var(--accent);
+    border-radius:0 12px 12px 0;
+    padding:16px 20px; margin:24px 0; font-size:16px;
+  }
+  .callout strong{color:var(--text);}
+  .callout a{word-break:break-word;}
+
+  /* Цитата-выноска */
+  .pullquote{
+    font-size:26px; line-height:1.35; font-weight:600;
+    color:var(--accent); border-left:4px solid var(--accent);
+    padding:8px 0 8px 24px; margin:36px 0;
+  }
+
+  /* Карточки */
+  .cards{display:grid; grid-template-columns:1fr; gap:14px; margin:24px 0;}
+  .card{
+    background:var(--card); border:1px solid var(--border);
+    border-radius:12px; padding:18px 20px;
+  }
+  .card h3{margin:0 0 8px; font-size:19px;}
+  .card p{margin:0; font-size:16px; color:var(--muted);}
+  .icon-card .icon{font-size:34px; margin-bottom:8px;}
+
+  /* Вкладки */
+  .tabs{display:flex; gap:8px; margin:24px 0 16px; flex-wrap:wrap;}
+  .tab{
+    border:1px solid var(--border); background:#fff; color:var(--text);
+    padding:10px 16px; border-radius:999px; cursor:pointer; font-size:15px;
+  }
+  .tab.active{background:var(--accent); color:#fff; border-color:var(--accent);}
+  .tab-panel{
+    display:none; background:var(--card); border:1px solid var(--border);
+    border-radius:12px; padding:18px 20px;
+  }
+  .tab-panel.active{display:block;}
+
+  /* Видео */
+  .video{
+    position:relative; padding-bottom:56.25%; height:0; margin:28px 0;
+    border-radius:12px; overflow:hidden; border:1px solid var(--border);
+  }
+  .video iframe{position:absolute; inset:0; width:100%; height:100%;}
+
+  /* Таблица */
+  .compare{width:100%; border-collapse:collapse; margin:24px 0; font-size:16px;}
+  .compare th, .compare td{border:1px solid var(--border); padding:12px 14px; text-align:left;}
+  .compare th{background:var(--card); font-weight:600;}
+  .compare tr:nth-child(even) td{background:#fafbfc;}
+
+  /* Проверьте себя */
+  .quiz{
+    background:var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:24px 26px; margin:40px 0;
+  }
+  .quiz h2{font-size:22px; margin:0 0 16px;}
+  .quiz ol{margin:0; padding-left:22px;}
+  .quiz li{margin:10px 0;}
+
+  /* Источники */
+  .sources{
+    background:var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:24px 26px; margin:40px 0 60px;
+  }
+  .sources h2{font-size:22px; margin:0 0 16px;}
+  .sources ol{margin:0; padding-left:22px;}
+  .sources li{margin:12px 0; font-size:15px; line-height:1.5;}
+  .sources .tag{
+    display:inline-block; font-size:12px; text-transform:uppercase;
+    letter-spacing:.06em; color:var(--accent); background:var(--accent-soft);
+    border-radius:6px; padding:2px 8px; margin-right:8px;
+  }
+
+  footer{
+    border-top:1px solid var(--border); padding:28px 0 60px;
+    font-size:14px; color:var(--muted);
+  }
+  .back-top{
+    display:inline-block; margin-top:16px; font-size:14px;
+    color:var(--accent); text-decoration:none;
+  }
+
+  /* Анимация появления */
+  .reveal{opacity:0; transform:translateY(24px);
+    transition:opacity .7s ease, transform .7s ease;}
+  .reveal.visible{opacity:1; transform:none;}
+
+  @media (max-width:600px){
+    .hero h1{font-size:34px;}
+    h2{font-size:24px;}
+    body{font-size:17px;}
+    .pullquote{font-size:21px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<!-- ОБЛОЖКА -->
+<header class="hero" id="top">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="kicker">Школы и университеты</div>
+    <h1>Искусственный интеллект в образовании: кто принимает решение?</h1>
+    <p class="lead">Что на самом деле меняет машинное обучение в школе и университете – и где заканчивается алгоритм и начинается педагог. Разберём адаптивные траектории, автоматическую проверку и прогнозную аналитику.</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <nav class="toc" aria-label="Содержание">
+    <h2>Содержание</h2>
+    <ol>
+      <li><a href="#why">Зачем AI/ML пришёл в образование</a></li>
+      <li><a href="#layer">AI/ML как интеллектуальный слой</a></li>
+      <li><a href="#types">Три типа обучения</a></li>
+      <li><a href="#infra">Инфраструктура: где всё работает</a></li>
+      <li><a href="#adaptive">Адаптивное обучение</a></li>
+      <li><a href="#grading">Автоматическая проверка заданий</a></li>
+      <li><a href="#predict">Прогнозная аналитика и поддержка</a></li>
+      <li><a href="#limits">Границы и доверие</a></li>
+      <li><a href="#conclusions">Выводы</a></li>
+      <li><a href="#sources">Источники</a></li>
+    </ol>
+  </nav>
+
+  <section id="why">
+    <h2>Зачем AI/ML пришёл в образование</h2>
+    <p>Студентка Анна проходит курс по анализу данных. Платформа замечает, что она дважды ошиблась в заданиях на очистку таблиц, и вместо следующей темы предлагает короткий тренажёр. Преподаватель получает уведомление: у трёх студентов группы схожая трудность. До экзамена ещё месяц – есть время вмешаться. Анна и названия вузов в этом примере условны.</p>
+    <p>Так выглядит типичный сценарий применения искусственного интеллекта и машинного обучения (AI/ML) в образовании. Он опирается на данные, которые школы и университеты накапливают годами: оценки, посещаемость, активность на учебных платформах, результаты промежуточных работ.</p>
+    <p>Информационно-коммуникационные технологии образуют инфраструктуру современного общества. Интернет-технологии – сетевые протоколы, веб-сервисы, облачные платформы, распределённые системы обмена данными – меняют форматы труда, государственных услуг, образования и коммуникации. При оценке зрелости интернет-среды учитывают не только пропускную способность каналов, но и устойчивость инфраструктуры, доступность сервисов и безопасность работы с информацией.</p>
+    <p>Цифровая экономика – хозяйственная деятельность, в которой ключевую роль играют данные, сетевые коммуникации и программные платформы. Её проявления – электронная торговля, дистанционные платежи, цифровые госуслуги и платформенные образовательные сервисы. Цифровизация означает перестройку самих процессов: информация, ранее закреплённая на бумаге или в изолированных базах, становится пригодной для автоматизированной обработки и межсистемного обмена.</p>
+    <p>Концепция «Индустрия 4.0» описывает сращивание физических процессов с цифровыми системами управления. Её технологический фундамент – промышленные датчики, интернет вещей, киберфизические системы, автоматизированная аналитика и цифровые модели. Применительно к образованию идеи «Индустрии 4.0» означают переход к персонализированным траекториям, автоматизацию рутинных операций преподавателя и аналитику данных для повышения качества обучения.</p>
+    <p>Термин Web 3.0 не имеет единого общепринятого определения. Концепция объединяет подходы, направленные на большую открытость, интеллектуальность и независимость веб-систем от отдельных платформ. Среди обсуждаемых направлений – распределённое хранение данных, смарт-контракты, токенизация, децентрализованные приложения, искусственный интеллект, иммерсивные интерфейсы и управление цифровой идентичностью. Для образовательной сферы на первый план выходит именно искусственный интеллект и машинное обучение: они обеспечивают адаптивность, автоматизацию оценивания и поддержку решений.</p>
+
+    <table class="compare">
+      <thead>
+        <tr><th>Без AI/ML</th><th>С AI/ML</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Одна программа для всех</td><td>Адаптивная траектория</td></tr>
+        <tr><td>Проверка эссе – неделя</td><td>Обратная связь – минуты</td></tr>
+        <tr><td>Проблема видна на экзамене</td><td>Прогноз – за месяц</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>Ссылка на исследование:</strong> Web 3.0: A Survey on the Architectures, Enabling Technologies, Applications, and Challenges // IEEE Communications Surveys &amp; Tutorials. – 2025. – DOI: <a href="https://doi.org/10.1109/COMST.2025.3589692" target="_blank" rel="noopener">10.1109/COMST.2025.3589692</a>.
+    </div>
+  </section>
+
+  <section id="layer">
+    <h2>AI/ML как интеллектуальный слой</h2>
+    <p>В логике Web 3.0 искусственный интеллект выполняет функцию интеллектуального слоя: система не просто хранит и передаёт данные, но интерпретирует их, находит закономерности и принимает на их основе решения.</p>
+    <p>Машинное обучение – подобласть искусственного интеллекта, в которой алгоритмы выявляют закономерности в данных без явного прописывания каждого правила. Модель обучается на примерах, а затем применяется к новым данным. Для веб-сервисов это означает способность подстраиваться под поведение пользователя вместо следования жёстко заданному сценарию.</p>
+
+    <blockquote class="pullquote">
+      «Модель обучается на примерах, а затем применяется к новым данным – для веб-сервисов это означает способность подстраиваться под пользователя».
+    </blockquote>
+
+    <figure>
+      <img src="img/maxresdefault.jpg"
+           alt="Нейросеть как интеллектуальный слой веб-системы">
+      <figcaption>Рис. 1. AI/ML как интеллектуальный слой веб-системы: данные → модель → решение → обратная связь.</figcaption>
+    </figure>
+  </section>
+
+  <section id="types">
+    <h2>Три типа обучения</h2>
+    <p>Выделяют несколько типов машинного обучения. Переключите вкладку, чтобы увидеть описание каждого.</p>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="sup">С учителем</button>
+      <button class="tab" data-tab="unsup">Без учителя</button>
+      <button class="tab" data-tab="rl">С подкреплением</button>
+    </div>
+    <div class="tab-panel active" id="sup">
+      <p><strong>С учителем.</strong> Размеченные примеры: для каждого входа известен правильный ответ. В образовании – классификация работ учащихся, прогноз успеваемости.</p>
+    </div>
+    <div class="tab-panel" id="unsup">
+      <p><strong>Без учителя.</strong> Неразмеченные данные, поиск скрытых структур. В образовании – группировка студентов по уровню подготовки.</p>
+    </div>
+    <div class="tab-panel" id="rl">
+      <p><strong>С подкреплением.</strong> Модель учится через взаимодействие со средой и награду. В образовании – игровые тренажёры и адаптивные стратегии.</p>
+    </div>
+
+    <figure>
+      <img src="img/518c39c97507b9d776257214d46c554e.jpg"
+           alt="Три типа машинного обучения">
+      <figcaption>Рис. 2. Три типа машинного обучения и примеры их применения в образовании.</figcaption>
+    </figure>
+  </section>
+
+  <section id="infra">
+    <h2>Инфраструктура: где всё работает</h2>
+    <p>Работа AI/ML в интернет-среде опирается на несколько составляющих. Первая – вычислительные ресурсы: обучение моделей требует значительных мощностей, поэтому всё чаще применяются облачные платформы и граничные вычисления. Вторая – данные: качество модели напрямую зависит от объёма и репрезентативности обучающей выборки. Третья – инструменты развёртывания, позволяющие встроить модель в веб-приложение и организовать её взаимодействие с пользователем через программные интерфейсы.</p>
+    <p>Открытые библиотеки и фреймворки (TensorFlow, PyTorch, scikit-learn) снижают порог входа для разработчиков, что согласуется с духом Web 3.0, где открытость инструментов рассматривается как условие широкого распространения технологий.</p>
+
+    <div class="callout">
+      <strong>Ссылка на исследование:</strong> Hassan M.A., Jamshidi M.B., Manh B.D. et al. Enabling technologies for Web 3.0: A comprehensive survey // Computer Networks. – 2025. – Vol. 264. – P. 111242.
+    </div>
+  </section>
+
+  <section id="adaptive">
+    <h2>Адаптивное обучение</h2>
+    <p>Одно из наиболее востребованных на практике применений AI/ML – адаптивное обучение. Система анализирует ответы учащегося и на основе модели знаний подбирает следующее задание так, чтобы оно находилось в зоне ближайшего развития: достаточно сложное для прогресса, но не вызывающее фрустрации.</p>
+    <p>В университетах адаптивные системы применяются в курсах с большим числом студентов, где индивидуальное внимание преподавателя ограничено. Платформы на основе машинного обучения выявляют темы, вызывающие наибольшие затруднения у группы, и предлагают дополнительные материалы.</p>
+
+    <figure>
+      <img src="img/adaptive-learning-illustration-representing-adaptive-learning-in-ai-isolated-customizable-illustration-futuristic-education-vector.jpg"
+           alt="Студенты работают с адаптивной платформой">
+      <figcaption>Рис. 3. Адаптивная образовательная платформа: траектория студента и рекомендации.</figcaption>
+    </figure>
+
+    <div class="callout">
+      <strong>Практический кейс:</strong> Адаптивное обучение в Университете МГТУ «СТАНКИН»: опыт внедрения. <a href="https://stankin.ru" target="_blank" rel="noopener">stankin.ru</a>
+    </div>
+  </section>
+
+  <section id="grading">
+    <h2>Автоматическая проверка заданий</h2>
+    <p>Машинное обучение позволяет автоматизировать проверку заданий с открытым ответом, эссе и программного кода. Модели обработки естественного языка оценивают структуру, аргументацию и грамматику текста, давая обратную связь быстрее, чем при ручной проверке. В программировании автоматические системы тестируют код и выявляют типичные ошибки.</p>
+    <p>При этом автоматическая проверка не заменяет преподавателя полностью: её роль – оперативная обратная связь и снижение нагрузки на типовых заданиях, тогда как сложные и творческие работы требуют человеческого суждения.</p>
+  </section>
+
+  <section id="predict">
+    <h2>Прогнозная аналитика и поддержка</h2>
+    <p>Модели машинного обучения прогнозируют вероятность отчисления или неуспешного завершения курса на основе данных о посещаемости, активности на платформе и результатов промежуточных работ. Это позволяет университету своевременно выявлять студентов группы риска и предлагать поддержку до того, как проблема станет критической.</p>
+    <p>В школьном образовании аналогичные подходы применяются для выявления учащихся, нуждающихся в дополнительных занятиях. Важно, чтобы прогноз служил основанием для помощи, а не для стигматизации.</p>
+
+    <figure>
+      <img src="img/7a0312851d5f22b8bc8342e02c2ed881.jpg"
+           alt="Прогнозная аналитика успеваемости">
+      <figcaption>Рис. 5. Прогнозная аналитика: зона риска и своевременная поддержка.</figcaption>
+    </figure>
+
+    <div class="callout">
+      <strong>Ссылка на исследование:</strong> Predictive Analytics in Higher Education: A Systematic Review // Computers &amp; Education. – 2024. – DOI: <a href="https://doi.org/10.1016/j.compedu.2024.104512" target="_blank" rel="noopener">10.1016/j.compedu.2024.104512</a>.
+    </div>
+  </section>
+
+  <section id="limits">
+    <h2>Границы и доверие</h2>
+    <p>Применение искусственного интеллекта в образовании имеет ряд ограничений. Модели способны воспроизводить предвзятость, заложенную в обучающих данных, что особенно критично при оценивании работ учащихся. Непрозрачность части алгоритмов затрудняет объяснение решений и снижает доверие преподавателей и студентов. Кроме того, существует риск избыточной автоматизации, при которой педагогическое суждение подменяется алгоритмическими рекомендациями.</p>
+    <p>Следовательно, применение AI/ML в образовании должно сопровождаться прозрачностью моделей, возможностью человеческого контроля и соблюдением требований по защите персональных данных.</p>
+
+    <figure>
+      <img src="img/AI-Ethics_Thumbnail-1024x576.png"
+           alt="Этические принципы AI в образовании">
+      <figcaption>Рис. 6. Этические принципы применения AI/ML в образовании.</figcaption>
+    </figure>
+
+    <div class="callout">
+      <strong>Экспертная статья:</strong> Этика искусственного интеллекта в образовании: вызовы и решения (ЮНЕСКО, 2023). <a href="https://www.unesco.org/en/artificial-intelligence" target="_blank" rel="noopener">unesco.org</a>
+    </div>
+  </section>
+
+  <section id="conclusions">
+    <h2>Выводы</h2>
+    <p>Искусственный интеллект и машинное обучение меняют организацию образовательного процесса. Вместо унифицированной подачи материала учащийся получает адаптивные задания, соответствующие его текущему уровню, а преподаватель – инструменты раннего выявления проблем и автоматизации рутинных операций.</p>
+
+    <p>Выбор этих технологий обоснован тем, что они отвечают реальной потребности образовательных учреждений – повысить качество обучения при ограниченных ресурсах преподавательского внимания. Дальнейшее развитие направления будет определяться не только совершенствованием алгоритмов, но и укреплением доверия к ним. Прозрачность моделей, защита данных учащихся и сохранение человеческого контроля остаются условиями ответственного применения AI/ML в образовании.</p>
+  </section>
+
+  <div class="quiz">
+    <h2>Проверьте себя</h2>
+    <p>Три вопроса о применении AI/ML в обучении.</p>
+    <ol>
+      <li>Что изменится, если модель прогнозирует отчисление, но студент не получает поддержки?</li>
+      <li>Кто отвечает за ошибку алгоритма при автоматической проверке эссе?</li>
+      <li>Какие данные об учащемся действительно нужны адаптивной системе?</li>
+    </ol>
+  </div>
+
+  <div class="sources" id="sources">
+    <h2>Источники</h2>
+    <ol>
+      <li><span class="tag">Исследование</span>Web 3.0: A Survey on the Architectures, Enabling Technologies, Applications, and Challenges // IEEE Communications Surveys &amp; Tutorials. – 2025. – DOI: 10.1109/COMST.2025.3589692.</li>
+      <li><span class="tag">Исследование</span>Hassan M.A., Jamshidi M.B., Manh B.D. et al. Enabling technologies for Web 3.0: A comprehensive survey // Computer Networks. – 2025. – Vol. 264. – P. 111242.</li>
+      <li><span class="tag">Исследование</span>Ding W., Hou J., Li J. et al. DeSci Based on Web3 and DAO: A Comprehensive Overview and Reference Model // IEEE Transactions on Computational Social Systems. – 2022. – Vol. 9, No. 5. – P. 1563–1573.</li>
+      <li><span class="tag">Исследование</span>Shen M., Tan Z., Niyato D. et al. Artificial Intelligence for Web 3.0: A Comprehensive Survey // ACM Computing Surveys. – 2024. – Vol. 56, No. 10. – P. 1–39.</li>
+      <li><span class="tag">Экспертная статья</span>Шваб К. Технологии Четвертой промышленной революции. – М.: Top Business Awards, 2018. – 320 с.</li>
+      <li><span class="tag">Исследование</span>Predictive Analytics in Higher Education: A Systematic Review // Computers &amp; Education. – 2024. – DOI: 10.1016/j.compedu.2024.104512.</li>
+      <li><span class="tag">Экспертная статья</span>Этика искусственного интеллекта в образовании: вызовы и решения (ЮНЕСКО, 2023). URL: https://www.unesco.org/en/artificial-intelligence</li>
+    </ol>
+  </div>
+
+  <footer>
+    <p>Лонгрид подготовлен по материалам реферата «Искусственный интеллект и машинное обучение (AI/ML) в обучении (школы и университеты)». Группа ИДМ-26-04, Беркаль П.А.</p>
+    <a class="back-top" href="#top">↑ Наверх</a>
+  </footer>
+
+</div>
+
+<script>
+  // Прогресс-бар чтения
+  const bar = document.getElementById('progress');
+  addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const p = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+    bar.style.width = p + '%';
+  });
+
+  // Анимация появления при скролле
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('section, figure, .callout, .card, .quiz, .sources, .compare, .tabs, .pullquote')
+    .forEach(el => { el.classList.add('reveal'); io.observe(el); });
+
+  // Вкладки типов обучения
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
